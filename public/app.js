@@ -317,12 +317,11 @@
     for (var i = 0; i < fleetList.length; i++) {
       var r = fleetList[i];
       var busyOther = isLockedByOther(r);
-      var dot = busyOther ? "🔒 " : ((r.mqttOnline || r.camOnline) ? "🟢 " : "⚪ ");
+      var tag = busyOther ? "[BẬN] " : ((r.mqttOnline || r.camOnline) ? "[ON] " : "[OFF] ");
       var sel = r.id === activeRobotId ? " selected" : "";
       var dis = busyOther ? " disabled" : "";
-      var suffix = busyOther ? " - Đang bận" : "";
       html += '<option value="' + escapeHtml(r.id) + '"' + sel + dis + '>' +
-              dot + escapeHtml(r.name) + ' (' + escapeHtml(r.id) + ')' + suffix + '</option>';
+              tag + escapeHtml(r.name) + ' (' + escapeHtml(r.id) + ')</option>';
     }
     quickSwitch.innerHTML = html;
   }
@@ -336,7 +335,7 @@
     });
 
     if (list.length === 0) {
-      fleetGrid.innerHTML = '<div style="color:#84a894;font-size:13.5px;">Chưa có xe nào phù hợp bộ lọc.</div>';
+      fleetGrid.innerHTML = '<div style="color:#93b8a3;font-size:15px;">Chưa có xe nào phù hợp bộ lọc.</div>';
       return;
     }
 
@@ -366,7 +365,7 @@
 
       var btnLabel = busyOther
         ? "Đang có người điều khiển"
-        : (online ? "Kích hoạt điều khiển →" : "Mở buồng lái →");
+        : (online ? "Kích hoạt điều khiển" : "Mở buồng lái");
 
       var adminRow = "";
       if (isAdmin) {
@@ -389,7 +388,7 @@
             '<div class="card-head">' +
               '<div class="card-name">' + escapeHtml(r.name) + '</div>' +
             '</div>' +
-            '<div class="card-addr">📍 ' + escapeHtml(r.address || "Chưa cập nhật địa chỉ") + '</div>' +
+            '<div class="card-addr"><b>Địa chỉ:</b> ' + escapeHtml(r.address || "Chưa cập nhật") + '</div>' +
             '<div class="card-desc">' + escapeHtml(r.desc) + '</div>' +
             '<div class="badge-row">' +
               '<span class="badge ' + (r.mqttOnline ? 'ok' : '') + '">MQTT: ' + (r.mqttOnline ? 'Online' : 'Offline') + '</span>' +
@@ -558,7 +557,7 @@
 
   function applyRobotState(r) {
     ctrlTitle.textContent = r.name + " (" + r.id + ")";
-    ctrlAddress.textContent = "📍 " + (r.address || "Chưa cập nhật");
+    ctrlAddress.textContent = "Địa chỉ: " + (r.address || "Chưa cập nhật");
 
     pillCam.textContent = r.camOnline
       ? ("Cam: ON (" + r.camChannels + ")")
@@ -671,7 +670,7 @@
     if (found) applyRobotState(found);
     else {
       ctrlTitle.textContent = id.toUpperCase();
-      ctrlAddress.textContent = "📍 Đang tải...";
+      ctrlAddress.textContent = "Địa chỉ: Đang tải...";
     }
 
     if (pushUrl !== false) {

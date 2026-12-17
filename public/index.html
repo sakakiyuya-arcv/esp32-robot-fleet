@@ -15,11 +15,28 @@
       <header class="lobby-header">
         <div class="brand-block">
           <div class="omni-badge" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="36" height="36">
-              <circle cx="32" cy="32" r="29" fill="#07110b" stroke="#39ff14" stroke-width="3.5" />
-              <polygon points="15,12 49,12 34,32 49,52 15,52 30,32" fill="#39ff14" />
-              <polygon points="10,19 25,32 10,45" fill="#07110b" />
-              <polygon points="54,19 39,32 54,45" fill="#07110b" />
+            <svg viewBox="0 0 100 100" width="48" height="48">
+              <defs>
+                <radialGradient id="omniGradLobby" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#9dff6b" />
+                  <stop offset="55%" stop-color="#39ff14" />
+                  <stop offset="100%" stop-color="#14b832" />
+                </radialGradient>
+                <clipPath id="omniClipLobby">
+                  <circle cx="50" cy="50" r="36" />
+                </clipPath>
+              </defs>
+              <circle cx="50" cy="50" r="48" fill="#0b110d" stroke="#4d6155" stroke-width="2.5" />
+              <circle cx="50" cy="7" r="2.3" fill="#39ff14" />
+              <circle cx="50" cy="93" r="2.3" fill="#39ff14" />
+              <circle cx="7" cy="50" r="2.3" fill="#39ff14" />
+              <circle cx="93" cy="50" r="2.3" fill="#39ff14" />
+              <g clip-path="url(#omniClipLobby)">
+                <circle cx="50" cy="50" r="36" fill="url(#omniGradLobby)" />
+                <polygon points="6,8 48,50 6,92" fill="#050807" />
+                <polygon points="94,8 52,50 94,92" fill="#050807" />
+              </g>
+              <circle cx="50" cy="50" r="36.5" fill="none" stroke="#dce5df" stroke-width="3.5" />
             </svg>
           </div>
           <div class="lobby-title">
@@ -43,13 +60,30 @@
     <section id="controlView" class="ctrl-view hidden">
       <header class="ctrl-topbar">
         <div class="topbar-left">
-          <button id="btnBackLobby" class="back-btn" type="button">← Rời xe</button>
+          <button id="btnBackLobby" class="back-btn" type="button">&larr; Rời xe</button>
           <div class="omni-mini" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="22" height="22">
-              <circle cx="32" cy="32" r="29" fill="#07110b" stroke="#39ff14" stroke-width="4" />
-              <polygon points="15,12 49,12 34,32 49,52 15,52 30,32" fill="#39ff14" />
-              <polygon points="10,19 25,32 10,45" fill="#07110b" />
-              <polygon points="54,19 39,32 54,45" fill="#07110b" />
+            <svg viewBox="0 0 100 100" width="32" height="32">
+              <defs>
+                <radialGradient id="omniGradCtrl" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#9dff6b" />
+                  <stop offset="55%" stop-color="#39ff14" />
+                  <stop offset="100%" stop-color="#14b832" />
+                </radialGradient>
+                <clipPath id="omniClipCtrl">
+                  <circle cx="50" cy="50" r="36" />
+                </clipPath>
+              </defs>
+              <circle cx="50" cy="50" r="48" fill="#0b110d" stroke="#4d6155" stroke-width="2.5" />
+              <circle cx="50" cy="7" r="2.3" fill="#39ff14" />
+              <circle cx="50" cy="93" r="2.3" fill="#39ff14" />
+              <circle cx="7" cy="50" r="2.3" fill="#39ff14" />
+              <circle cx="93" cy="50" r="2.3" fill="#39ff14" />
+              <g clip-path="url(#omniClipCtrl)">
+                <circle cx="50" cy="50" r="36" fill="url(#omniGradCtrl)" />
+                <polygon points="6,8 48,50 6,92" fill="#050807" />
+                <polygon points="94,8 52,50 94,92" fill="#050807" />
+              </g>
+              <circle cx="50" cy="50" r="36.5" fill="none" stroke="#dce5df" stroke-width="3.5" />
             </svg>
           </div>
           <div class="ctrl-ident">
@@ -68,10 +102,20 @@
           <span id="pillUs" class="pill">Siêu âm: --</span>
           <span id="pillFps" class="pill">FPS: 0.0 | 0.0 KB</span>
         </div>
-        <div class="cam-links">
-          <a id="linkCapture" href="/capture" target="_blank">Ảnh tĩnh</a>
-          <span>•</span>
-          <a id="linkStream" href="/stream" target="_blank">MJPEG</a>
+        <div class="cam-actions">
+          <a id="linkCapture" class="media-btn" href="/capture" target="_blank">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <span>Chụp ảnh</span>
+          </a>
+          <a id="linkStream" class="media-btn live-btn" href="/stream" target="_blank">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <polygon points="6,4 20,12 6,20" />
+            </svg>
+            <span>Mở Live MJPEG</span>
+          </a>
         </div>
       </div>
 
@@ -110,13 +154,13 @@
               <h3>XOAY CAM (I J K L)</h3>
               <div class="dpad">
                 <div class="pad-empty"></div>
-                <button class="pad-btn" data-srv="1,1" type="button">LÊN<small>I / ↑</small></button>
+                <button class="pad-btn" data-srv="1,1" type="button">LÊN<small>I / Up</small></button>
                 <div class="pad-empty"></div>
-                <button class="pad-btn" data-srv="0,-1" type="button">TRÁI<small>J / ←</small></button>
+                <button class="pad-btn" data-srv="0,-1" type="button">TRÁI<small>J / Left</small></button>
                 <button class="pad-btn stop" data-srv="-1,0" type="button">DỪNG<small>Cam</small></button>
-                <button class="pad-btn" data-srv="0,1" type="button">PHẢI<small>L / →</small></button>
+                <button class="pad-btn" data-srv="0,1" type="button">PHẢI<small>L / Right</small></button>
                 <div class="pad-empty"></div>
-                <button class="pad-btn" data-srv="1,-1" type="button">XUỐNG<small>K / ↓</small></button>
+                <button class="pad-btn" data-srv="1,-1" type="button">XUỐNG<small>K / Down</small></button>
                 <div class="pad-empty"></div>
               </div>
             </div>
@@ -130,7 +174,7 @@
             <input id="speedSlider" class="speed-slider" type="range" min="0" max="255" value="200" />
             <label class="brake-row">
               <input id="brakeCheck" type="checkbox" checked />
-              <span>Tự phanh &lt; 30 cm (khóa tiến ngay)</span>
+              <span>Tự phanh khi vật cản dưới 30 cm</span>
             </label>
           </div>
         </aside>
