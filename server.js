@@ -16,6 +16,9 @@ const MQTT_BASE  = "esp32car";
 const DATA_FILE  = path.join(__dirname, "robots.json");
 const PUBLIC_DIR = path.join(__dirname, "public");
 
+const CAM_OFFLINE_MS  = 4000; // Qua 4s khong co anh moi -> Camera OFFLINE & xoa anh cu
+const MQTT_OFFLINE_MS = 5000; // Qua 5s khong co telemetry -> MQTT OFFLINE
+
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css":  "text/css; charset=utf-8",
@@ -158,9 +161,12 @@ function isAdminRequest(req) {
 function buildRobotSummary(r) {
   const now = Date.now();
   const mqttOnline =
-    r.mqttStatus === "online" || (r.lastTelemetryAt > 0 && now - r.lastTelemetryAt < 6000);
+    r.mqttStatus !== "offline" &&
+    r.lastTelemetryAt > 0 &&
+    now - r.lastTelemetryAt < MQTT_OFFLINE_MS;
   const camOnline =
-    r.camClients.size > 0 || (r.latestJpegAt > 0 && now - r.latestJpegAt < 5000);
+    r.latestJpegAt > 0 &&
+    now - r.latestJpegAt < CAM_OFFLINE_MS;
 
   return {
     id: r.id,
@@ -169,11 +175,11 @@ function buildRobotSummary(r) {
     desc: r.desc,
     mqttOnline,
     camOnline,
-    camChannels: r.camClients.size,
-    fps: Number(r.fps.toFixed(1)),
-    frameKb: r.latestJpeg ? Number((r.latestJpeg.length / 1024).toFixed(1)) : 0,
-    hasFrame: Boolean(r.latestJpeg),
-    latestJpegAt: r.latestJpegAt,
+    camChannels: camOnline ? r.camClients.size : 0,
+    fps: camOnline ? Number(r.fps.toFixed(1)) : 0,
+    frameKb: camOnline && r.latestJpeg ? Number((r.latestJpeg.length / 1024).toFixed(1)) : 0,
+    hasFrame: camOnline && Boolean(r.latestJpeg),
+    latestJpegAt: camOnline ? r.latestJpegAt : 0,
     locked: Boolean(r.lock),
     lockedBy: r.lock ? r.lock.sid : null,
     lockedAt: r.lock ? r.lock.lockedAt : 0,
@@ -271,6 +277,9 @@ mqttClient.on("message", (topic, payload) => {
 
   if (kind === "status") {
     r.mqttStatus = msg === "online" ? "online" : "offline";
+    if (r.mqttStatus === "offline") {
+      r.lastTelemetryAt = 0;
+    }
     broadcastRobotState(r);
     broadcastLobbyState();
   } else if (kind === "telemetry") {
@@ -377,10 +386,29 @@ function pushFrameToRobotClients(r, jpeg) {
   }
 }
 
+// Cap nhat FPS & don trang thai treo moi giay
 setInterval(() => {
+  const now = Date.now();
   for (const r of robots.values()) {
     r.fps = r.frameWinCount;
     r.frameWinCount = 0;
+
+    // Qua 5 giay khong co telemetry -> chuyen MQTT ve offline
+    if (r.mqttStatus === "online" && r.lastTelemetryAt > 0 && now - r.lastTelemetryAt >= MQTT_OFFLINE_MS) {
+      r.mqttStatus = "offline";
+      r.lastTelemetryAt = 0;
+    }
+
+    // Qua 4 giay khong co khung hinh moi -> xoa anh cu va ngat socket cam treo
+    if (r.latestJpegAt > 0 && now - r.latestJpegAt >= CAM_OFFLINE_MS) {
+      r.latestJpeg = null;
+      r.latestJpegAt = 0;
+      r.lastSeq = 0;
+      for (const ws of r.camClients) {
+        try { ws.terminate(); } catch (_) {}
+      }
+      r.camClients.clear();
+    }
   }
   broadcastLobbyState();
   for (const r of robots.values()) {
@@ -441,7 +469,11 @@ camWss.on("connection", (ws, req) => {
 
   ws.on("close", () => {
     r.camClients.delete(ws);
-    if (r.camClients.size === 0) r.lastSeq = 0;
+    if (r.camClients.size === 0) {
+      r.lastSeq = 0;
+      r.latestJpeg = null;
+      r.latestJpegAt = 0;
+    }
     console.log(`[CAM:${r.id}] Kenh ch=${ch} ngat ket noi (con ${r.camClients.size} kenh)`);
     broadcastRobotState(r);
     broadcastLobbyState();
@@ -493,7 +525,7 @@ viewWss.on("connection", (ws, req) => {
   r.viewClients.add(ws);
   console.log(`[LOCK:${r.id}] Cap quyen dieu khien cho phien ${sid}`);
   ws.send(JSON.stringify({ type: "state", robot: buildRobotSummary(r) }));
-  if (r.latestJpeg) {
+  if (r.latestJpeg && Date.now() - r.latestJpegAt < CAM_OFFLINE_MS) {
     ws.send(r.latestJpeg, { binary: true });
   }
   broadcastLobbyState();
@@ -697,9 +729,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && pathname === "/capture") {
     const id = sanitizeId(u.searchParams.get("id") || "robot01") || "robot01";
     const r = robots.get(id);
-    if (!r || !r.latestJpeg) {
+    if (!r || !r.latestJpeg || Date.now() - r.latestJpegAt >= CAM_OFFLINE_MS) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Camera chua gui khung hinh nao");
+      res.end("Camera dang offline hoac chua gui khung hinh nao");
       return;
     }
     res.writeHead(200, {
@@ -725,7 +757,7 @@ const server = http.createServer(async (req, res) => {
       Connection: "keep-alive"
     });
     r.mjpegClients.add(res);
-    if (r.latestJpeg) {
+    if (r.latestJpeg && Date.now() - r.latestJpegAt < CAM_OFFLINE_MS) {
       res.write(
         `--frame\r\nContent-Type: image/jpeg\r\nContent-Length: ${r.latestJpeg.length}\r\n\r\n`
       );

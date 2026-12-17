@@ -347,7 +347,7 @@
       var busyOther = isLockedByOther(r);
       var mine = Boolean(r.locked && r.lockedBy === sessionId);
 
-      var thumbHtml = r.hasFrame
+      var thumbHtml = (r.camOnline && r.hasFrame)
         ? '<img src="/capture?id=' + encodeURIComponent(r.id) + '&t=' + r.latestJpegAt + '" alt="' + escapeHtml(r.name) + '" />'
         : '<div class="thumb-empty">Chưa có hình ảnh camera</div>';
 
@@ -358,10 +358,10 @@
         lockBadge = '<span class="thumb-lock mine">Phiên của bạn</span>';
       }
 
-      var usText = (r.telemetry && r.telemetry.st === 0 && r.telemetry.dist >= 0)
+      var usText = (r.mqttOnline && r.telemetry && r.telemetry.st === 0 && r.telemetry.dist >= 0)
         ? r.telemetry.dist.toFixed(0) + " cm"
         : "--";
-      var rssiText = (r.telemetry && r.telemetry.rssi) ? (r.telemetry.rssi + " dBm") : "--";
+      var rssiText = (r.mqttOnline && r.telemetry && r.telemetry.rssi) ? (r.telemetry.rssi + " dBm") : "--";
 
       var btnLabel = busyOther
         ? "Đang có người điều khiển"
@@ -567,11 +567,22 @@
     pillMqtt.textContent = r.mqttOnline ? "MQTT: Sẵn sàng" : "MQTT: Offline";
     pillMqtt.className = "pill" + (r.mqttOnline ? " ok" : "");
 
-    pillUs.textContent = "Siêu âm: " + formatUs(r.telemetry);
-    var danger = r.telemetry && (r.telemetry.blocked || (r.telemetry.st === 0 && r.telemetry.dist < 30));
+    pillUs.textContent = "Siêu âm: " + (r.mqttOnline ? formatUs(r.telemetry) : "--");
+    var danger = r.mqttOnline && r.telemetry && (r.telemetry.blocked || (r.telemetry.st === 0 && r.telemetry.dist < 30));
     pillUs.className = "pill" + (danger ? " danger" : "");
 
     pillFps.textContent = "FPS: " + r.fps.toFixed(1) + " | " + r.frameKb.toFixed(1) + " KB";
+
+    if (!r.camOnline) {
+      camImg.style.display = "none";
+      camImg.removeAttribute("src");
+      if (lastBlobUrl) {
+        URL.revokeObjectURL(lastBlobUrl);
+        lastBlobUrl = null;
+      }
+      camHolder.textContent = "Camera đang OFFLINE (đã ngắt nguồn hoặc mất kết nối)";
+      camHolder.style.display = "block";
+    }
   }
 
   function closeViewWs(sendLeaveMsg) {
@@ -594,6 +605,7 @@
     }
     camImg.style.display = "none";
     camImg.removeAttribute("src");
+    camHolder.textContent = "Đang kết nối tín hiệu thị giác OV2640...";
     camHolder.style.display = "block";
   }
 
