@@ -1,0 +1,1004 @@
+/* ============================================================================
+   BEN 10: ALIEN FORCE - OMNITRIX TACTICAL THEME
+   ============================================================================ */
+:root {
+  --bg: #050a07;
+  --bg-glow: #0c2114;
+  --panel: #0b1610;
+  --card: #102017;
+  --surface: #07100b;
+  --border: #1e462d;
+  --border-bright: #327a4c;
+
+  --omni: #39ff14;        /* Xanh neon loi Omnitrix */
+  --omni-mid: #16c94b;    /* Xanh luc ao khoac Alien Force */
+  --omni-dark: #0e3a1f;
+  --omni-glow: rgba(57, 255, 20, 0.32);
+
+  --text: #ecfdf5;
+  --white: #ffffff;
+  --muted: #84a894;
+
+  --danger: #ff2e4c;      /* Do bao het pin / timeout Omnitrix */
+  --danger-dark: #5c101d;
+  --danger-bg: rgba(255, 46, 76, 0.18);
+
+  --amber: #fbbf24;
+  --amber-bg: rgba(245, 158, 11, 0.18);
+
+  --btn: #142a1d;
+  --btn-hover: #1b3b28;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(57, 255, 20, 0.12), transparent 52%),
+    linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  color: var(--text);
+  padding: 16px 14px 24px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Khi vao buong lai: khoa dung 100dvh, khong cuon doc */
+body.in-control {
+  height: 100dvh;
+  overflow: hidden;
+  padding: 8px 12px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1040px;
+}
+
+body.in-control .wrap {
+  max-width: 1260px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---- TOAST ---- */
+.toast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  background: #0d1f15;
+  color: var(--text);
+  border: 1px solid var(--omni);
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.28), 0 10px 24px rgba(0, 0, 0, 0.6);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 92vw;
+  text-align: center;
+}
+.toast.warn {
+  border-color: var(--amber);
+  background: #2b1d07;
+  color: #fde68a;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.25);
+}
+.toast.danger {
+  border-color: var(--danger);
+  background: #2f0910;
+  color: #fecdd3;
+  box-shadow: 0 0 16px rgba(255, 46, 76, 0.3);
+}
+.toast.ok {
+  border-color: var(--omni);
+  background: #092614;
+  color: #bbf7d0;
+}
+
+/* ============================================================================
+   MAN HINH 1: LOBBY (SANH CHON XE)
+   ============================================================================ */
+.lobby-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.omni-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #06100a;
+  border: 1px solid var(--border-bright);
+  box-shadow: 0 0 16px var(--omni-glow);
+  flex-shrink: 0;
+}
+
+.lobby-title h1 {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--white);
+}
+
+.lobby-title h1 span {
+  color: var(--omni);
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.45);
+}
+
+.lobby-title p {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.lobby-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.chip-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.14s, box-shadow 0.14s, background 0.14s;
+}
+
+.chip-btn:hover {
+  border-color: var(--omni-mid);
+  background: var(--btn-hover);
+}
+
+.chip-btn.active,
+.chip-btn.primary {
+  background: linear-gradient(135deg, #15803d, #16a34a);
+  border-color: var(--omni);
+  color: #031107;
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
+}
+
+.chip-btn.active {
+  color: var(--white);
+}
+
+.chip-btn.primary {
+  background: var(--omni);
+  color: #041208;
+}
+
+.chip-btn.admin-on {
+  background: rgba(57, 255, 20, 0.15);
+  border-color: var(--omni);
+  color: var(--omni);
+}
+
+.fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 14px;
+}
+
+.robot-card {
+  background: linear-gradient(180deg, #0f1f16 0%, #09130d 100%);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  cursor: pointer;
+}
+
+.robot-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--omni);
+  box-shadow: 0 6px 20px rgba(57, 255, 20, 0.15);
+}
+
+.robot-card.is-locked {
+  opacity: 0.78;
+  border-color: rgba(251, 191, 36, 0.5);
+  cursor: not-allowed;
+}
+
+.robot-card.is-locked:hover {
+  transform: none;
+  border-color: rgba(251, 191, 36, 0.7);
+  box-shadow: none;
+}
+
+.thumb-wrap {
+  position: relative;
+  height: 142px;
+  background: #030705;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb-empty {
+  color: #547563;
+  font-size: 12.5px;
+  text-align: center;
+  padding: 0 12px;
+}
+
+.thumb-id {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(5, 12, 8, 0.9);
+  border: 1px solid var(--omni-mid);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--omni);
+  letter-spacing: 0.4px;
+}
+
+.thumb-lock {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(69, 26, 3, 0.92);
+  border: 1px solid var(--amber);
+  color: #fde68a;
+}
+
+.thumb-lock.mine {
+  background: rgba(8, 47, 22, 0.92);
+  border-color: var(--omni);
+  color: var(--omni);
+}
+
+.card-body {
+  padding: 11px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-name {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--white);
+}
+
+.card-addr {
+  font-size: 12px;
+  color: #d1fae5;
+  background: rgba(22, 201, 75, 0.1);
+  border-left: 3px solid var(--omni);
+  border-radius: 6px;
+  padding: 4px 8px;
+  word-break: break-word;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #0d1a12;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.badge.ok {
+  background: rgba(57, 255, 20, 0.14);
+  color: #86efac;
+  border-color: rgba(57, 255, 20, 0.45);
+}
+
+.badge.busy {
+  background: var(--amber-bg);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.card-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid #163321;
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.card-meta span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.card-meta b {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.enter-btn {
+  margin-top: auto;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--omni);
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #031207;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.enter-btn.offline-btn {
+  background: #14281c;
+  border-color: var(--border-bright);
+  color: #cbd5e1;
+}
+
+.enter-btn:disabled {
+  background: #2a1d0c;
+  color: var(--amber);
+  border-color: rgba(251, 191, 36, 0.45);
+  cursor: not-allowed;
+}
+
+.enter-btn:not(:disabled):hover {
+  filter: brightness(1.12);
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.3);
+}
+
+.card-admin-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.mini-btn {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border-bright);
+  background: #102418;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-btn:hover { filter: brightness(1.18); }
+.mini-btn.unlock { background: #362006; border-color: var(--amber); color: #fde68a; }
+.mini-btn.del { background: var(--danger-dark); border-color: var(--danger); color: #fecdd3; }
+
+/* ============================================================================
+   MAN HINH 2: BUONG LAI 1 MAN HINH (FIT 100DVH - KHONG CUON)
+   ============================================================================ */
+.ctrl-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.ctrl-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--omni);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.back-btn {
+  background: var(--btn);
+  border: 1px solid var(--border-bright);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.back-btn:hover {
+  border-color: var(--omni);
+  color: var(--omni);
+}
+
+.omni-mini {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(57, 255, 20, 0.45));
+}
+
+.ctrl-ident {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ctrl-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.ctrl-addr {
+  font-size: 12px;
+  color: #a7f3d0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 340px;
+}
+
+.switch-select {
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  color: var(--text);
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 210px;
+}
+
+/* Thanh trang thai & link stream gon 1 dong */
+.status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.pill.ok {
+  background: rgba(57, 255, 20, 0.14);
+  color: var(--omni);
+  border-color: rgba(57, 255, 20, 0.55);
+}
+
+.pill.danger {
+  background: var(--danger-bg);
+  color: #fecdd3;
+  border-color: var(--danger);
+  box-shadow: 0 0 10px rgba(255, 46, 76, 0.3);
+}
+
+.cam-links {
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cam-links a {
+  color: #6ee7b7;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.cam-links a:hover {
+  color: var(--omni);
+  text-decoration: underline;
+}
+
+/* Khung buong lai 2 cot tren Desktop: Camera trai - Nut bam phai */
+.cockpit {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 10px;
+}
+
+.cam-stage {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cam-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #020503;
+  border: 1px solid var(--border-bright);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 28px rgba(57, 255, 20, 0.08);
+}
+
+.cam-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+}
+
+.cam-placeholder {
+  color: #5b826c;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 16px;
+  text-align: center;
+}
+
+/* 4 goc HUD Omnitrix */
+.hud-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--omni);
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.75;
+  z-index: 2;
+}
+.hud-corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+.hud-corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+.hud-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+.hud-corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+/* Cot phai: 2 D-pad + thanh toc do gon nhe */
+.ctrl-sidebar {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+}
+
+.pads-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel {
+  background: linear-gradient(180deg, #0e1e15 0%, #09130d 100%);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 10px 10px;
+}
+
+.panel h3 {
+  font-size: 11px;
+  letter-spacing: 0.7px;
+  color: var(--omni);
+  margin-bottom: 7px;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  max-width: 226px;
+  margin: 0 auto;
+}
+
+.pad-btn {
+  height: 41px;
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  background: var(--btn);
+  color: var(--white);
+  font-weight: 800;
+  font-size: 11.5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  gap: 1px;
+  user-select: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  transition: background 0.08s, border-color 0.08s, box-shadow 0.08s, transform 0.06s;
+}
+
+.pad-btn small {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #86efac;
+}
+
+.pad-btn:hover {
+  background: var(--btn-hover);
+  border-color: var(--omni);
+}
+
+.pad-btn.active {
+  background: var(--omni);
+  border-color: var(--white);
+  color: #031107;
+  box-shadow: 0 0 14px rgba(57, 255, 20, 0.55);
+  transform: scale(0.96);
+}
+
+.pad-btn.active small {
+  color: #052e16;
+}
+
+.pad-btn.stop {
+  background: var(--danger-dark);
+  border-color: var(--danger);
+  color: #ffe4e6;
+}
+
+.pad-btn.stop small {
+  color: #fda4af;
+}
+
+.pad-btn.stop:hover {
+  background: #881337;
+  box-shadow: 0 0 12px rgba(255, 46, 76, 0.4);
+}
+
+.pad-empty {
+  visibility: hidden;
+}
+
+.bottom-panel {
+  background: linear-gradient(180deg, #0e1e15 0%, #09130d 100%);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 11px;
+  text-align: left;
+}
+
+.speed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: var(--text);
+}
+
+.speed-val {
+  color: var(--omni);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.speed-slider {
+  width: 100%;
+  accent-color: var(--omni);
+  cursor: pointer;
+  margin-bottom: 7px;
+  height: 6px;
+}
+
+.brake-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.brake-row input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--omni);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   MODAL (THEM/SUA XE & DANG NHAP QUAN TRI)
+   ============================================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(2, 8, 4, 0.8);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 430px;
+  background: var(--panel);
+  border: 1px solid var(--omni-mid);
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 0 28px rgba(57, 255, 20, 0.16), 0 20px 45px rgba(0, 0, 0, 0.65);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--border);
+  background: #07120c;
+}
+
+.modal-head h2 {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--omni);
+}
+
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border-bright);
+  background: var(--card);
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+}
+
+.modal-body {
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.field input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--omni);
+  box-shadow: 0 0 0 2px rgba(57, 255, 20, 0.18);
+}
+
+.field input:disabled {
+  background: #0d1d14;
+  color: var(--omni);
+  font-weight: 800;
+  cursor: not-allowed;
+}
+
+.field-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.modal-error {
+  font-size: 12px;
+  color: #fecdd3;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
+  padding: 7px 9px;
+  border-radius: 8px;
+}
+
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 11px 15px;
+  border-top: 1px solid var(--border);
+  background: #07120c;
+}
+
+/* ============================================================================
+   RESPONSIVE: MAN HINH THAP HOAC DIEN THOAI VAN GỌN 1 KHUNG
+   ============================================================================ */
+@media (max-height: 620px) and (min-width: 820px) {
+  .pad-btn { height: 35px; font-size: 11px; }
+  .panel { padding: 6px 8px 8px; }
+  .panel h3 { margin-bottom: 5px; }
+  .bottom-panel { padding: 7px 10px; }
+}
+
+@media (max-width: 819px) {
+  body.in-control {
+    padding: 6px 8px;
+  }
+  .ctrl-view {
+    gap: 6px;
+  }
+  .ctrl-topbar {
+    padding: 5px 8px;
+  }
+  .ctrl-addr {
+    display: none;
+  }
+  .switch-select {
+    max-width: 140px;
+    font-size: 11.5px;
+  }
+  .status-strip {
+    gap: 4px;
+  }
+  .pill {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+  .cam-links {
+    display: none;
+  }
+  .cockpit {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(140px, 1fr) auto;
+    gap: 6px;
+  }
+  .ctrl-sidebar {
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .pads-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .panel {
+    padding: 6px 6px 7px;
+  }
+  .panel h3 {
+    font-size: 10px;
+    margin-bottom: 5px;
+  }
+  .dpad {
+    gap: 4px;
+    max-width: 100%;
+  }
+  .pad-btn {
+    height: 36px;
+    font-size: 10.5px;
+  }
+  .pad-btn small {
+    font-size: 8.5px;
+  }
+  .bottom-panel {
+    padding: 7px 9px;
+  }
+}

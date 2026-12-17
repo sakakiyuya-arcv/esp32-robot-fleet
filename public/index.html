@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OMNITRIX FLEET // ESP32-S3 Robot</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="wrap">
+    <!-- ==================== MAN HINH 1: SANH CHON XE ==================== -->
+    <section id="lobbyView" class="lobby-view">
+      <header class="lobby-header">
+        <div class="brand-block">
+          <div class="omni-badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="36" height="36">
+              <circle cx="32" cy="32" r="29" fill="#07110b" stroke="#39ff14" stroke-width="3.5" />
+              <polygon points="15,12 49,12 34,32 49,52 15,52 30,32" fill="#39ff14" />
+              <polygon points="10,19 25,32 10,45" fill="#07110b" />
+              <polygon points="54,19 39,32 54,45" fill="#07110b" />
+            </svg>
+          </div>
+          <div class="lobby-title">
+            <h1>OMNITRIX <span>FLEET</span></h1>
+            <p>Chọn 1 đơn vị ESP32-S3 đang trống để kích hoạt điều khiển độc quyền</p>
+          </div>
+        </div>
+
+        <div class="lobby-actions">
+          <button id="btnFilterAll" class="chip-btn active" type="button">Tất cả</button>
+          <button id="btnFilterOnline" class="chip-btn" type="button">Đang Online</button>
+          <button id="btnOpenAdd" class="chip-btn primary hidden" type="button">+ Thêm xe</button>
+          <button id="btnAdminAuth" class="chip-btn" type="button">Quản trị</button>
+        </div>
+      </header>
+
+      <div id="fleetGrid" class="fleet-grid"></div>
+    </section>
+
+    <!-- ==================== MAN HINH 2: BUONG LAI 1 MAN HINH ==================== -->
+    <section id="controlView" class="ctrl-view hidden">
+      <header class="ctrl-topbar">
+        <div class="topbar-left">
+          <button id="btnBackLobby" class="back-btn" type="button">← Rời xe</button>
+          <div class="omni-mini" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="22" height="22">
+              <circle cx="32" cy="32" r="29" fill="#07110b" stroke="#39ff14" stroke-width="4" />
+              <polygon points="15,12 49,12 34,32 49,52 15,52 30,32" fill="#39ff14" />
+              <polygon points="10,19 25,32 10,45" fill="#07110b" />
+              <polygon points="54,19 39,32 54,45" fill="#07110b" />
+            </svg>
+          </div>
+          <div class="ctrl-ident">
+            <div id="ctrlTitle" class="ctrl-title">ESP32-S3 Robot</div>
+            <div id="ctrlAddress" class="ctrl-addr">Địa chỉ: --</div>
+          </div>
+        </div>
+
+        <select id="quickSwitch" class="switch-select" title="Chuyển nhanh sang xe khác"></select>
+      </header>
+
+      <div class="status-strip">
+        <div class="status-pills">
+          <span id="pillCam" class="pill">Cam: OFFLINE</span>
+          <span id="pillMqtt" class="pill">MQTT: Chờ...</span>
+          <span id="pillUs" class="pill">Siêu âm: --</span>
+          <span id="pillFps" class="pill">FPS: 0.0 | 0.0 KB</span>
+        </div>
+        <div class="cam-links">
+          <a id="linkCapture" href="/capture" target="_blank">Ảnh tĩnh</a>
+          <span>•</span>
+          <a id="linkStream" href="/stream" target="_blank">MJPEG</a>
+        </div>
+      </div>
+
+      <main class="cockpit">
+        <!-- Cot trai: Khung Camera HUD -->
+        <div class="cam-stage">
+          <div class="cam-box">
+            <span class="hud-corner tl"></span>
+            <span class="hud-corner tr"></span>
+            <span class="hud-corner bl"></span>
+            <span class="hud-corner br"></span>
+            <img id="camImg" alt="Live camera stream" />
+            <div id="camPlaceholder" class="cam-placeholder">Đang kết nối tín hiệu thị giác OV2640...</div>
+          </div>
+        </div>
+
+        <!-- Cot phai: Cum dieu khien thu gon -->
+        <aside class="ctrl-sidebar">
+          <div class="pads-wrap">
+            <div class="panel">
+              <h3>LÁI XE (W A S D)</h3>
+              <div class="dpad">
+                <div class="pad-empty"></div>
+                <button class="pad-btn" data-car="f" type="button">TIẾN<small>W</small></button>
+                <div class="pad-empty"></div>
+                <button class="pad-btn" data-car="l" type="button">TRÁI<small>A</small></button>
+                <button class="pad-btn stop" data-car="s" type="button">DỪNG<small>Space</small></button>
+                <button class="pad-btn" data-car="r" type="button">PHẢI<small>D</small></button>
+                <div class="pad-empty"></div>
+                <button class="pad-btn" data-car="b" type="button">LÙI<small>S</small></button>
+                <div class="pad-empty"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>XOAY CAM (I J K L)</h3>
+              <div class="dpad">
+                <div class="pad-empty"></div>
+                <button class="pad-btn" data-srv="1,1" type="button">LÊN<small>I / ↑</small></button>
+                <div class="pad-empty"></div>
+                <button class="pad-btn" data-srv="0,-1" type="button">TRÁI<small>J / ←</small></button>
+                <button class="pad-btn stop" data-srv="-1,0" type="button">DỪNG<small>Cam</small></button>
+                <button class="pad-btn" data-srv="0,1" type="button">PHẢI<small>L / →</small></button>
+                <div class="pad-empty"></div>
+                <button class="pad-btn" data-srv="1,-1" type="button">XUỐNG<small>K / ↓</small></button>
+                <div class="pad-empty"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-panel">
+            <div class="speed-row">
+              <span>Công suất động cơ (PWM)</span>
+              <span id="speedVal" class="speed-val">200</span>
+            </div>
+            <input id="speedSlider" class="speed-slider" type="range" min="0" max="255" value="200" />
+            <label class="brake-row">
+              <input id="brakeCheck" type="checkbox" checked />
+              <span>Tự phanh &lt; 30 cm (khóa tiến ngay)</span>
+            </label>
+          </div>
+        </aside>
+      </main>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL THEM / SUA XE (ADMIN) ==================== -->
+  <div id="robotModal" class="modal-backdrop hidden">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="robotModalTitle">Thêm xe mới</h2>
+        <button id="btnCloseRobotModal" class="modal-close" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="robotForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="robotIdPreview">ID xe (hệ thống tự động cấp)</label>
+            <input id="robotIdPreview" type="text" disabled />
+            <div class="field-hint">Server tự sinh ID tuần tự để nạp vào #define ROBOT_ID trên ESP32.</div>
+          </div>
+          <div class="field">
+            <label for="robotNameInput">Tên hiển thị</label>
+            <input id="robotNameInput" type="text" placeholder="Vd: Robot 02" maxlength="40" />
+          </div>
+          <div class="field">
+            <label for="robotAddrInput">Địa chỉ / Vị trí hoạt động của xe *</label>
+            <input id="robotAddrInput" type="text" placeholder="Vd: Tầng 3 - Phòng 302 hoặc 192.168.1.45" maxlength="120" required />
+          </div>
+          <div class="field">
+            <label for="robotDescInput">Mô tả ngắn (tùy chọn)</label>
+            <input id="robotDescInput" type="text" placeholder="Vd: ESP32-S3 + OV2640" maxlength="80" />
+          </div>
+          <div id="robotFormErr" class="modal-error hidden"></div>
+        </div>
+        <div class="modal-foot">
+          <button id="btnCancelRobotModal" class="chip-btn" type="button">Hủy / Đóng</button>
+          <button id="btnSaveRobot" class="chip-btn primary" type="submit">Lưu xe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DANG NHAP QUAN TRI ==================== -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>Đăng nhập Quản trị</h2>
+        <button id="btnCloseAdminModal" class="modal-close" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="adminForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="adminKeyInput">Mật khẩu quản trị (ADMIN_KEY)</label>
+            <input id="adminKeyInput" type="password" placeholder="Nhập mật khẩu quản trị..." required />
+            <div class="field-hint">Chỉ quản trị viên mới có quyền thêm, sửa địa chỉ, xóa xe và mở khóa cưỡng chế.</div>
+          </div>
+          <div id="adminFormErr" class="modal-error hidden"></div>
+        </div>
+        <div class="modal-foot">
+          <button id="btnCancelAdminModal" class="chip-btn" type="button">Hủy / Đóng</button>
+          <button class="chip-btn primary" type="submit">Xác nhận</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
