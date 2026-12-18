@@ -362,7 +362,7 @@ function pushFrameToRobotClients(r, jpeg) {
   r.frameWinCount++;
 
   for (const ws of r.viewClients) {
-    if (ws.readyState === 1 && ws.bufferedAmount < 131072) {
+    if (ws.readyState === 1 && ws.bufferedAmount < 524288) {
       ws.send(jpeg, { binary: true });
     }
   }
@@ -790,7 +790,7 @@ const server = http.createServer(async (req, res) => {
     let total = 0;
     req.on("data", (chunk) => {
       total += chunk.length;
-      if (total > 120000) {
+      if (total > 400000) {
         req.destroy();
         return;
       }
