@@ -61,11 +61,12 @@
   var toastTimer    = null;
 
   // Trang thai giu nut dieu khien & bo uu tien phim (DUNG > XOAY > TIEN/LUI)
-  var activeCarDir   = null;
-  var carTimer       = null;
-  var activeSrvCmd   = null;
-  var srvTimer       = null;
-  var pressedCarDirs = [];
+  var activeCarDir    = null;
+  var carTimer        = null;
+  var activeSrvCmd    = null;
+  var srvTimer        = null;
+  var pressedCarDirs  = [];
+  var stopBurstTimers = [];
 
   function wsProto() {
     return location.protocol === "https:" ? "wss://" : "ws://";
@@ -461,6 +462,20 @@
     viewWs.send(JSON.stringify({ type: "cmd", target: target, payload: String(payload) }));
   }
 
+  function clearStopBurst() {
+    for (var i = 0; i < stopBurstTimers.length; i++) {
+      clearTimeout(stopBurstTimers[i]);
+    }
+    stopBurstTimers = [];
+  }
+
+  function sendStopBurst() {
+    clearStopBurst();
+    sendCmd("car", "s,0");
+    stopBurstTimers.push(setTimeout(function () { sendCmd("car", "s,0"); }, 60));
+    stopBurstTimers.push(setTimeout(function () { sendCmd("car", "s,0"); }, 120));
+  }
+
   // Chon lenh uu tien cao nhat khi giu nhieu phim cung luc: DUNG > XOAY > TIEN/LUI
   function resolvePriorityCarDir() {
     if (pressedCarDirs.indexOf("s") >= 0) return "s";
@@ -478,7 +493,7 @@
     if (carTimer) { clearInterval(carTimer); carTimer = null; }
     if (activeCarDir !== null) {
       activeCarDir = null;
-      sendCmd("car", "s,0");
+      sendStopBurst();
       updatePadHighlight();
     }
   }
@@ -487,10 +502,11 @@
     if (dir === "s") {
       if (carTimer) { clearInterval(carTimer); carTimer = null; }
       activeCarDir = null;
-      sendCmd("car", "s,0");
+      sendStopBurst();
       updatePadHighlight();
       return;
     }
+    clearStopBurst();
     if (activeCarDir === dir) return;
     if (carTimer) clearInterval(carTimer);
     activeCarDir = dir;
@@ -572,6 +588,7 @@
 
   function closeViewWs(sendLeaveMsg) {
     stopCarNow();
+    clearStopBurst();
     stopServoNow();
     if (viewWs) {
       var old = viewWs;

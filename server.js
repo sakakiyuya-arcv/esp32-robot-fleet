@@ -302,7 +302,9 @@ function sendMqttCommand(robotId, type, payload) {
   else if (type === "brake") sub = "ctrl/brake";
   else return false;
 
-  mqttClient.publish(`${MQTT_BASE}/${id}/${sub}`, String(payload), { qos: 0 });
+  const text = String(payload);
+  const qos = type === "car" && text.startsWith("s") ? 1 : 0;
+  mqttClient.publish(`${MQTT_BASE}/${id}/${sub}`, text, { qos });
   return true;
 }
 
