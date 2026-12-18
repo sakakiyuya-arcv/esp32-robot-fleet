@@ -58,6 +58,8 @@
   var lobbyWs       = null;
   var viewWs        = null;
   var lastBlobUrl   = null;
+  var decodingImg   = false;
+  var pendingBlob   = null;
   var toastTimer    = null;
 
   // Trang thai giu nut dieu khien & bo uu tien phim (DUNG > XOAY > TIEN/LUI)
@@ -581,6 +583,8 @@
         URL.revokeObjectURL(lastBlobUrl);
         lastBlobUrl = null;
       }
+      decodingImg = false;
+      pendingBlob = null;
       camHolder.textContent = "Camera đang OFFLINE (đã ngắt nguồn hoặc mất kết nối)";
       camHolder.style.display = "block";
     }
@@ -605,6 +609,8 @@
       URL.revokeObjectURL(lastBlobUrl);
       lastBlobUrl = null;
     }
+    decodingImg = false;
+    pendingBlob = null;
     camImg.style.display = "none";
     camImg.removeAttribute("src");
     camHolder.textContent = "Đang kết nối tín hiệu OV2640...";
@@ -641,14 +647,27 @@
           }
         } catch (_) {}
       } else {
-        var nextUrl = URL.createObjectURL(ev.data);
-        camImg.onload = function () {
-          if (lastBlobUrl && lastBlobUrl !== nextUrl) URL.revokeObjectURL(lastBlobUrl);
-          lastBlobUrl = nextUrl;
-        };
-        camImg.src = nextUrl;
-        camImg.style.display = "block";
-        camHolder.style.display = "none";
+        if (decodingImg) {
+          pendingBlob = ev.data;
+          return;
+        }
+        (function renderBlob(blob) {
+          decodingImg = true;
+          var nextUrl = URL.createObjectURL(blob);
+          camImg.onload = camImg.onerror = function () {
+            if (lastBlobUrl && lastBlobUrl !== nextUrl) URL.revokeObjectURL(lastBlobUrl);
+            lastBlobUrl = nextUrl;
+            decodingImg = false;
+            if (pendingBlob) {
+              var latest = pendingBlob;
+              pendingBlob = null;
+              renderBlob(latest);
+            }
+          };
+          camImg.src = nextUrl;
+          camImg.style.display = "block";
+          camHolder.style.display = "none";
+        })(ev.data);
       }
     };
 
@@ -747,7 +766,7 @@
     sendCmd("brake", brakeCheck.checked ? "1" : "0");
   });
 
-  // Ban phim: ESC dong modal; WASD co xu ly uu tien DUNG > XOAY > TIEN/LUI
+  // Ban phim: ESC dong modal; WASD / Mui ten co xu ly uu tien DUNG > XOAY > TIEN/LUI
   var carKeyMap = {
     KeyW: "f", ArrowUp: "f",
     KeyS: "b", ArrowDown: "b",

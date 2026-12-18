@@ -221,7 +221,6 @@ function serveStaticFile(pathname, res) {
   const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const fullPath = path.resolve(PUBLIC_DIR, relPath);
 
-  // Chan truy cap vuot ra ngoai thu muc public/
   if (fullPath !== PUBLIC_DIR && !fullPath.startsWith(PUBLIC_DIR + path.sep)) {
     return false;
   }
@@ -362,7 +361,7 @@ function pushFrameToRobotClients(r, jpeg) {
   r.frameWinCount++;
 
   for (const ws of r.viewClients) {
-    if (ws.readyState === 1 && ws.bufferedAmount < 524288) {
+    if (ws.readyState === 1 && ws.bufferedAmount < 180000) {
       ws.send(jpeg, { binary: true });
     }
   }
@@ -395,13 +394,11 @@ setInterval(() => {
     r.fps = r.frameWinCount;
     r.frameWinCount = 0;
 
-    // Qua 5 giay khong co telemetry -> chuyen MQTT ve offline
     if (r.mqttStatus === "online" && r.lastTelemetryAt > 0 && now - r.lastTelemetryAt >= MQTT_OFFLINE_MS) {
       r.mqttStatus = "offline";
       r.lastTelemetryAt = 0;
     }
 
-    // Qua 4 giay khong co khung hinh moi -> xoa anh cu va ngat socket cam treo
     if (r.latestJpegAt > 0 && now - r.latestJpegAt >= CAM_OFFLINE_MS) {
       r.latestJpeg = null;
       r.latestJpegAt = 0;
@@ -810,7 +807,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Phuc vu file tinh trong public/ (index.html, style.css, app.js)
   if (req.method === "GET" && serveStaticFile(pathname, res)) {
     return;
   }
