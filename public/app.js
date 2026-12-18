@@ -354,11 +354,6 @@
         lockBadge = '<span class="badge ok">Phiên của bạn</span>';
       }
 
-      var usText = (r.mqttOnline && r.telemetry && r.telemetry.st === 0 && r.telemetry.dist >= 0)
-        ? r.telemetry.dist.toFixed(0) + " cm"
-        : "--";
-      var rssiText = (r.mqttOnline && r.telemetry && r.telemetry.rssi) ? (r.telemetry.rssi + " dBm") : "--";
-
       var btnLabel = busyOther
         ? "Đang có người điều khiển"
         : (online ? "Chọn xe" : "Xe đang offline");
@@ -389,11 +384,6 @@
               '<span class="badge ' + (r.mqttOnline ? 'ok' : '') + '">MQTT: ' + (r.mqttOnline ? 'Online' : 'Offline') + '</span>' +
               '<span class="badge ' + (r.camOnline ? 'ok' : '') + '">Cam: ' + (r.camOnline ? ('Online (' + r.camChannels + ')') : 'Offline') + '</span>' +
               '<span class="badge ' + (busyOther ? 'busy' : 'ok') + '">' + (busyOther ? 'Đang bận' : 'Trống') + '</span>' +
-            '</div>' +
-            '<div class="card-meta">' +
-              '<div><span>FPS</span><b>' + r.fps.toFixed(1) + '</b></div>' +
-              '<div><span>Siêu âm</span><b>' + usText + '</b></div>' +
-              '<div><span>Wi-Fi</span><b>' + rssiText + '</b></div>' +
             '</div>' +
             '<button class="enter-btn ' + (online ? '' : 'offline-btn') + '" type="button"' + (busyOther ? ' disabled' : '') + '>' +
               btnLabel +
@@ -741,12 +731,18 @@
   });
 
   // Ban phim: ESC dong modal; WASD co xu ly uu tien DUNG > XOAY > TIEN/LUI
-  var carKeyMap = { KeyW: "f", KeyS: "b", KeyA: "l", KeyD: "r", Space: "s" };
+  var carKeyMap = {
+    KeyW: "f", ArrowUp: "f",
+    KeyS: "b", ArrowDown: "b",
+    KeyA: "l", ArrowLeft: "l",
+    KeyD: "r", ArrowRight: "r",
+    Space: "s"
+  };
   var srvKeyMap = {
-    KeyI: "1,1", ArrowUp: "1,1",
-    KeyK: "1,-1", ArrowDown: "1,-1",
-    KeyJ: "0,-1", ArrowLeft: "0,-1",
-    KeyL: "0,1", ArrowRight: "0,1"
+    KeyI: "1,1", Numpad8: "1,1", Digit8: "1,1",
+    KeyK: "1,-1", Numpad2: "1,-1", Digit2: "1,-1",
+    KeyJ: "0,-1", Numpad4: "0,-1", Digit4: "0,-1",
+    KeyL: "0,1", Numpad6: "0,1", Digit6: "0,1"
   };
 
   window.addEventListener("keydown", function (ev) {
@@ -756,7 +752,18 @@
     }
     if (!activeRobotId) return;
     if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT" || ev.target.tagName === "TEXTAREA")) return;
-    if (ev.repeat) return;
+    if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+
+    if (ev.code === "KeyC") {
+      ev.preventDefault();
+      if (linkCapture) linkCapture.click();
+      return;
+    }
+    if (ev.code === "KeyV") {
+      ev.preventDefault();
+      if (linkStream) linkStream.click();
+      return;
+    }
 
     if (carKeyMap[ev.code]) {
       ev.preventDefault();
