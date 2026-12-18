@@ -347,15 +347,11 @@
       var busyOther = isLockedByOther(r);
       var mine = Boolean(r.locked && r.lockedBy === sessionId);
 
-      var thumbHtml = (r.camOnline && r.hasFrame)
-        ? '<img src="/capture?id=' + encodeURIComponent(r.id) + '&t=' + r.latestJpegAt + '" alt="' + escapeHtml(r.name) + '" />'
-        : '<div class="thumb-empty">Chưa có hình ảnh camera</div>';
-
       var lockBadge = "";
       if (busyOther) {
-        lockBadge = '<span class="thumb-lock">Đang có người lái</span>';
+        lockBadge = '<span class="badge busy">Đang có người lái</span>';
       } else if (mine) {
-        lockBadge = '<span class="thumb-lock mine">Phiên của bạn</span>';
+        lockBadge = '<span class="badge ok">Phiên của bạn</span>';
       }
 
       var usText = (r.mqttOnline && r.telemetry && r.telemetry.st === 0 && r.telemetry.dist >= 0)
@@ -365,7 +361,7 @@
 
       var btnLabel = busyOther
         ? "Đang có người điều khiển"
-        : (online ? "Kích hoạt điều khiển" : "Mở buồng lái");
+        : (online ? "Chọn xe" : "Xe đang offline");
 
       var adminRow = "";
       if (isAdmin) {
@@ -379,14 +375,13 @@
 
       html +=
         '<div class="robot-card' + (busyOther ? ' is-locked' : '') + '" data-open-id="' + escapeHtml(r.id) + '">' +
-          '<div class="thumb-wrap">' +
-            thumbHtml +
-            '<span class="thumb-id">' + escapeHtml(r.id) + '</span>' +
-            lockBadge +
-          '</div>' +
           '<div class="card-body">' +
-            '<div class="card-head">' +
+            '<div class="card-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
               '<div class="card-name">' + escapeHtml(r.name) + '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<span class="badge ok">' + escapeHtml(r.id) + '</span>' +
+                lockBadge +
+              '</div>' +
             '</div>' +
             '<div class="card-addr"><b>Địa chỉ:</b> ' + escapeHtml(r.address || "Chưa cập nhật") + '</div>' +
             '<div class="card-desc">' + escapeHtml(r.desc) + '</div>' +
@@ -605,7 +600,7 @@
     }
     camImg.style.display = "none";
     camImg.removeAttribute("src");
-    camHolder.textContent = "Đang kết nối tín hiệu thị giác OV2640...";
+    camHolder.textContent = "Đang kết nối tín hiệu OV2640...";
     camHolder.style.display = "block";
   }
 
