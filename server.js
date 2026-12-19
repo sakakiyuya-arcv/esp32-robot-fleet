@@ -15,6 +15,7 @@ const DATA_FILE       = path.join(__dirname, "robots.json");
 const PUBLIC_DIR      = path.join(__dirname, "public");
 const CAM_OFFLINE_MS  = 4000;
 const MQTT_OFFLINE_MS = 5000;
+const SNAP_TIMEOUT_MS = 7000;
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -67,7 +68,10 @@ function makeRobot(id, name, address, desc) {
     latestJpegAt: 0,
     lastSeq: 0,
     frameWinCount: 0,
-    fps: 0
+    fps: 0,
+    snapChunks: null,
+    snapCount: 0,
+    snapWaiters: []
   };
 }
 
@@ -194,7 +198,7 @@ function stopRobot(r) {
   sendCmd(r.id, "servo", "-1,0");
 }
 
-// --- 4. WebSocket & Day Frame ---
+// --- 4. WebSocket, Day Frame & Anh Chup UXGA ---
 const lobbyWss = new WebSocketServer({ noServer: true });
 const camWss   = new WebSocketServer({ noServer: true });
 const viewWss  = new WebSocketServer({ noServer: true });
@@ -222,6 +226,24 @@ function releaseLock(r, code, reason) {
     } catch {}
   }
   broadcastLobby();
+}
+
+function sendJpeg(res, jpeg, filename) {
+  const headers = {
+    "Content-Type": "image/jpeg",
+    "Cache-Control": "no-store, no-cache, must-revalidate",
+    "Content-Length": jpeg.length
+  };
+  if (filename) headers["Content-Disposition"] = `inline; filename="${filename}"`;
+  res.writeHead(200, headers);
+  res.end(jpeg);
+}
+
+function resolveSnap(r, jpeg) {
+  for (const w of r.snapWaiters.splice(0)) {
+    clearTimeout(w.timer);
+    if (!w.res.writableEnded) sendJpeg(w.res, jpeg, `${r.id}_1600x1200.jpg`);
+  }
 }
 
 function writeMjpeg(res, jpeg) {
@@ -297,6 +319,26 @@ camWss.on("connection", (ws, req) => {
 
   ws.on("message", (data, isBinary) => {
     if (!isBinary || !Buffer.isBuffer(data) || data.length < 4) return;
+
+    // Ghep cac manh anh chup max do phan giai ("SNAP" + idx + total + payload)
+    if (data.length > 8 && data[0] === 0x53 && data[1] === 0x4e && data[2] === 0x41 && data[3] === 0x50) {
+      r.latestJpegAt = Date.now();
+      const idx = data.readUInt16BE(4), total = data.readUInt16BE(6);
+      if (!total || idx >= total) return;
+      if (idx === 0 || !r.snapChunks || r.snapChunks.length !== total) {
+        r.snapChunks = new Array(total);
+        r.snapCount = 0;
+      }
+      if (!r.snapChunks[idx]) r.snapCount++;
+      r.snapChunks[idx] = Buffer.from(data.subarray(8));
+      if (r.snapCount === total) {
+        const full = Buffer.concat(r.snapChunks);
+        r.snapChunks = null; r.snapCount = 0;
+        if (full.length >= 2 && full[0] === 0xff && full[1] === 0xd8) resolveSnap(r, full);
+      }
+      return;
+    }
+
     let jpeg = data;
     if (data.length >= 8 && data[4] === 0xff && data[5] === 0xd8) {
       const seq = data.readUInt32BE(0);
@@ -430,6 +472,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "DELETE" && !m[2]) {
       releaseLock(r, 4004, "Xe này đã bị quản trị viên xóa khỏi hệ thống.");
+      for (const w of r.snapWaiters.splice(0)) { clearTimeout(w.timer); try { w.res.end(); } catch {} }
       for (const ws of [...r.viewClients, ...r.camClients]) try { ws.close(4004, "Robot deleted"); } catch {}
       for (const mr of r.mjpegClients) try { mr.end(); } catch {}
       robots.delete(id); deletedIds.add(id);
@@ -443,10 +486,33 @@ const server = http.createServer(async (req, res) => {
     const hasFresh = r?.latestJpeg && Date.now() - r.latestJpegAt < CAM_OFFLINE_MS;
 
     if (pathname === "/capture") {
-      if (!hasFresh) return sendText(res, 404, "Camera dang offline hoac chua gui khung hinh nao");
-      res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "no-store, no-cache, must-revalidate", "Content-Length": r.latestJpeg.length });
-      return res.end(r.latestJpeg);
+      const camWs = r && [...r.camClients].find((w) => w.readyState === 1);
+      if (!camWs) {
+        if (!hasFresh) return sendText(res, 404, "Camera dang offline hoac chua gui khung hinh nao");
+        return sendJpeg(res, r.latestJpeg, `${r.id}.jpg`);
+      }
+
+      const waiter = { res, timer: null };
+      waiter.timer = setTimeout(() => {
+        r.snapWaiters = r.snapWaiters.filter((w) => w !== waiter);
+        if (res.writableEnded) return;
+        if (r.latestJpeg && Date.now() - r.latestJpegAt < CAM_OFFLINE_MS) sendJpeg(res, r.latestJpeg, `${r.id}.jpg`);
+        else sendText(res, 504, "Het thoi gian cho anh do phan giai cao");
+      }, SNAP_TIMEOUT_MS);
+
+      r.snapWaiters.push(waiter);
+      req.on("close", () => {
+        clearTimeout(waiter.timer);
+        r.snapWaiters = r.snapWaiters.filter((w) => w !== waiter);
+      });
+
+      if (r.snapWaiters.length === 1) {
+        r.latestJpegAt = Date.now();
+        try { camWs.send("SNAP"); } catch {}
+      }
+      return;
     }
+
     if (!r) return sendText(res, 404, "Robot not found");
     res.writeHead(200, { "Content-Type": "multipart/x-mixed-replace; boundary=frame", "Cache-Control": "no-cache", Connection: "keep-alive" });
     r.mjpegClients.add(res);
