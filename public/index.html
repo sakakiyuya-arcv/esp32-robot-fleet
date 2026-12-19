@@ -7,44 +7,39 @@
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <!-- Icon Omnitrix dung chung -->
+  <svg style="display:none" aria-hidden="true">
+    <defs>
+      <linearGradient id="omniBezel" x1="15%" y1="85%" x2="85%" y2="15%">
+        <stop offset="0%" stop-color="#2f3735" /><stop offset="48%" stop-color="#5b6662" />
+        <stop offset="52%" stop-color="#a8b3af" /><stop offset="100%" stop-color="#dce5e1" />
+      </linearGradient>
+      <radialGradient id="omniGrad" cx="50%" cy="50%" r="55%">
+        <stop offset="0%" stop-color="#9dff6b" /><stop offset="55%" stop-color="#39ff14" />
+        <stop offset="100%" stop-color="#14b832" />
+      </radialGradient>
+      <clipPath id="omniClip"><circle cx="50" cy="50" r="38.5" /></clipPath>
+    </defs>
+    <symbol id="omni-icon" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#050807" stroke="url(#omniBezel)" stroke-width="5.5" />
+      <circle cx="50" cy="50" r="48.8" fill="none" stroke="#050807" stroke-width="2" />
+      <circle cx="50" cy="50" r="43.2" fill="none" stroke="#050807" stroke-width="1.5" />
+      <g clip-path="url(#omniClip)">
+        <polygon points="10.5,5 89.5,5 59.5,50 89.5,95 10.5,95 40.5,50" fill="url(#omniGrad)" />
+      </g>
+    </symbol>
+  </svg>
+
   <div id="toast" class="toast hidden"></div>
 
   <div class="wrap">
-    <!-- ==================== MAN HINH 1: SANH CHON XE ==================== -->
+    <!-- MAN HINH 1: SANH CHON XE -->
     <section id="lobbyView" class="lobby-view">
       <header class="lobby-header">
         <div class="brand-block">
-          <div class="omni-badge" aria-hidden="true">
-            <svg viewBox="0 0 100 100" width="48" height="48">
-              <defs>
-                <linearGradient id="omniBezelLobby" x1="15%" y1="85%" x2="85%" y2="15%">
-                  <stop offset="0%" stop-color="#2f3735" />
-                  <stop offset="48%" stop-color="#5b6662" />
-                  <stop offset="52%" stop-color="#a8b3af" />
-                  <stop offset="100%" stop-color="#dce5e1" />
-                </linearGradient>
-                <radialGradient id="omniGradLobby" cx="50%" cy="50%" r="55%">
-                  <stop offset="0%" stop-color="#9dff6b" />
-                  <stop offset="55%" stop-color="#39ff14" />
-                  <stop offset="100%" stop-color="#14b832" />
-                </radialGradient>
-                <clipPath id="omniClipLobby">
-                  <circle cx="50" cy="50" r="38.5" />
-                </clipPath>
-              </defs>
-              <circle cx="50" cy="50" r="46" fill="#050807" stroke="url(#omniBezelLobby)" stroke-width="5.5" />
-              <circle cx="50" cy="50" r="48.8" fill="none" stroke="#050807" stroke-width="2" />
-              <circle cx="50" cy="50" r="43.2" fill="none" stroke="#050807" stroke-width="1.5" />
-              <g clip-path="url(#omniClipLobby)">
-                <polygon points="10.5,5 89.5,5 59.5,50 89.5,95 10.5,95 40.5,50" fill="url(#omniGradLobby)" />
-              </g>
-            </svg>
-          </div>
-          <div class="lobby-title">
-            <h1>OMNITRIX <span>FLEET</span></h1>
-          </div>
+          <div class="omni-badge" aria-hidden="true"><svg width="48" height="48"><use href="#omni-icon" /></svg></div>
+          <div class="lobby-title"><h1>OMNITRIX <span>FLEET</span></h1></div>
         </div>
-
         <div class="lobby-actions">
           <button id="btnFilterAll" class="chip-btn active" type="button">Tất cả</button>
           <button id="btnFilterOnline" class="chip-btn" type="button">Đang Online</button>
@@ -52,47 +47,20 @@
           <button id="btnAdminAuth" class="chip-btn" type="button">Quản trị</button>
         </div>
       </header>
-
       <div id="fleetGrid" class="fleet-grid"></div>
     </section>
 
-    <!-- ==================== MAN HINH 2: BUONG LAI 1 MAN HINH ==================== -->
+    <!-- MAN HINH 2: BUONG LAI -->
     <section id="controlView" class="ctrl-view hidden">
       <header class="ctrl-topbar">
         <div class="topbar-left">
           <button id="btnBackLobby" class="back-btn" type="button">&larr; Rời xe</button>
-          <div class="omni-mini" aria-hidden="true">
-            <svg viewBox="0 0 100 100" width="32" height="32">
-              <defs>
-                <linearGradient id="omniBezelCtrl" x1="15%" y1="85%" x2="85%" y2="15%">
-                  <stop offset="0%" stop-color="#2f3735" />
-                  <stop offset="48%" stop-color="#5b6662" />
-                  <stop offset="52%" stop-color="#a8b3af" />
-                  <stop offset="100%" stop-color="#dce5e1" />
-                </linearGradient>
-                <radialGradient id="omniGradCtrl" cx="50%" cy="50%" r="55%">
-                  <stop offset="0%" stop-color="#9dff6b" />
-                  <stop offset="55%" stop-color="#39ff14" />
-                  <stop offset="100%" stop-color="#14b832" />
-                </radialGradient>
-                <clipPath id="omniClipCtrl">
-                  <circle cx="50" cy="50" r="38.5" />
-                </clipPath>
-              </defs>
-              <circle cx="50" cy="50" r="46" fill="#050807" stroke="url(#omniBezelCtrl)" stroke-width="5.5" />
-              <circle cx="50" cy="50" r="48.8" fill="none" stroke="#050807" stroke-width="2" />
-              <circle cx="50" cy="50" r="43.2" fill="none" stroke="#050807" stroke-width="1.5" />
-              <g clip-path="url(#omniClipCtrl)">
-                <polygon points="10.5,5 89.5,5 59.5,50 89.5,95 10.5,95 40.5,50" fill="url(#omniGradCtrl)" />
-              </g>
-            </svg>
-          </div>
+          <div class="omni-mini" aria-hidden="true"><svg width="32" height="32"><use href="#omni-icon" /></svg></div>
           <div class="ctrl-ident">
             <div id="ctrlTitle" class="ctrl-title">ESP32-S3 Robot</div>
             <div id="ctrlAddress" class="ctrl-addr">Địa chỉ: --</div>
           </div>
         </div>
-
         <select id="quickSwitch" class="switch-select" title="Chuyển nhanh sang xe khác"></select>
       </header>
 
@@ -112,28 +80,22 @@
             <span>Chụp ảnh (C)</span>
           </a>
           <a id="linkStream" class="media-btn live-btn" href="/stream" target="_blank">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <polygon points="6,4 20,12 6,20" />
-            </svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20" /></svg>
             <span>Mở Live MJPEG (V)</span>
           </a>
         </div>
       </div>
 
       <main class="cockpit">
-        <!-- Cot trai: Khung Camera HUD -->
         <div class="cam-stage">
           <div class="cam-box">
-            <span class="hud-corner tl"></span>
-            <span class="hud-corner tr"></span>
-            <span class="hud-corner bl"></span>
-            <span class="hud-corner br"></span>
+            <span class="hud-corner tl"></span><span class="hud-corner tr"></span>
+            <span class="hud-corner bl"></span><span class="hud-corner br"></span>
             <img id="camImg" alt="Live camera stream" />
             <div id="camPlaceholder" class="cam-placeholder">Đang kết nối tín hiệu OV2640...</div>
           </div>
         </div>
 
-        <!-- Cot phai: Cum dieu khien thu gon -->
         <aside class="ctrl-sidebar">
           <div class="pads-wrap">
             <div class="panel">
@@ -183,7 +145,7 @@
     </section>
   </div>
 
-  <!-- ==================== MODAL THEM / SUA XE (ADMIN) ==================== -->
+  <!-- MODAL THEM / SUA XE -->
   <div id="robotModal" class="modal-backdrop hidden">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-head">
@@ -219,7 +181,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL DANG NHAP QUAN TRI ==================== -->
+  <!-- MODAL QUAN TRI -->
   <div id="adminModal" class="modal-backdrop hidden">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-head">
